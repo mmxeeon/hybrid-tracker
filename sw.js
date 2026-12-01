@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybrid-tracker-v1';
+const CACHE_NAME = 'hybrid-tracker-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML/JS/CSS so updates arrive promptly, with offline cache fallback
   event.respondWith(
     fetch(request)
       .then((response) => {

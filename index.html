@@ -3,351 +3,311 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0b0e14">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f6fb">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Hybrid Tracker">
-  <title>Hybrid Tracker — Forza 70/30 &amp; Corsa 0→10 km</title>
+  <title>Hybrid Tracker — Forza &amp; 10 km</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Compact Friendly Header -->
     <header class="top-bar">
       <div class="top-bar-inner">
-        <div class="brand">
-          <img src="./icon.svg" alt="" width="34" height="34" class="brand-icon">
-          <div class="brand-text">
-            <span class="brand-title">Hybrid Tracker</span>
-            <span class="brand-sub" id="phase-subtitle">Fase 1 · Settimana 1/16</span>
-          </div>
-        </div>
-
-        <div class="week-stepper" role="group" aria-label="Seleziona settimana">
-          <button type="button" class="icon-btn" id="prev-week-btn" aria-label="Settimana precedente">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
-          <label for="week-select" class="visually-hidden">Settimana del programma</label>
+        <div class="week-bar">
+          <button type="button" class="step-arrow-btn" id="prev-week-btn" aria-label="Settimana precedente">◀</button>
+          <label for="week-select" class="visually-hidden">Scegli settimana</label>
           <select id="week-select" class="week-select" aria-label="Settimana"></select>
-          <button type="button" class="icon-btn" id="next-week-btn" aria-label="Settimana successiva">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
+          <button type="button" class="step-arrow-btn" id="next-week-btn" aria-label="Settimana successiva">▶</button>
+          <span id="header-deload-pill" class="deload-pill" hidden>SCARICO</span>
         </div>
-      </div>
 
-      <!-- Desktop Top Nav -->
-      <nav class="desktop-nav" aria-label="Navigazione principale desktop">
-        <button type="button" class="nav-pill active" data-nav="workout">Allenamento</button>
-        <button type="button" class="nav-pill" data-nav="running">Corsa 10 km</button>
-        <button type="button" class="nav-pill" data-nav="progress">Progressi</button>
-        <button type="button" class="nav-pill" data-nav="mobility">Mobilità</button>
-        <button type="button" class="nav-pill" data-nav="settings">Backup &amp; Opzioni</button>
-      </nav>
+        <nav class="desktop-nav" aria-label="Navigazione desktop">
+          <button type="button" class="nav-pill active" data-nav="workout">🏋️ Oggi</button>
+          <button type="button" class="nav-pill" data-nav="running">🏃 Corsa</button>
+          <button type="button" class="nav-pill" data-nav="progress">🏆 Record</button>
+        </nav>
+
+        <button type="button" class="gear-btn" id="open-settings-btn" aria-label="Opzioni e backup">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Main Views -->
+    <!-- Main Content -->
     <main class="main-content" id="main-content">
-      <!-- VIEW 1: WORKOUT -->
-      <section id="view-workout" class="view-section" aria-label="Allenamento giornaliero">
-        <!-- Day Selector -->
-        <div class="day-scroller" role="tablist" aria-label="Giorni di allenamento" id="day-tabs"></div>
+      <!-- TAB 1: OGGI (WORKOUT) -->
+      <section id="view-workout" class="view-section" aria-label="Allenamento di oggi">
+        <!-- 4-Column Chunky Day Grid -->
+        <div class="day-grid" role="tablist" aria-label="Giorni della settimana" id="day-tabs"></div>
 
-        <!-- Deload / Week Banner -->
-        <div id="week-banner" class="week-banner" hidden></div>
+        <!-- Deload Banner (only weeks 4, 8, 12) -->
+        <div id="week-banner" class="deload-banner" hidden></div>
 
-        <!-- Day Summary Card -->
-        <article class="card day-hero-card" id="day-hero-card"></article>
+        <!-- Simple Progress Card -->
+        <div class="today-progress-card" id="day-hero-card"></div>
 
-        <!-- Pre-Workout Mobility Collapsible -->
+        <!-- Compact Collapsible Pre-Mobility -->
         <details class="card accordion-card" id="pre-mobility-details">
           <summary class="accordion-summary">
-            <div class="accordion-title-wrap">
-              <span class="pill pill-mobility">Pre-Seduta</span>
-              <span id="pre-mobility-title" class="accordion-title">Mobilità &amp; Riscaldamento</span>
-            </div>
-            <span id="pre-mobility-count" class="mono-badge">0/6</span>
+            <span class="accordion-summary-left">
+              <span class="accordion-emoji" aria-hidden="true">🧘</span>
+              <span class="accordion-title" id="pre-mobility-title">Riscaldamento &amp; Mobilità</span>
+            </span>
+            <span id="pre-mobility-count" class="count-pill">0/6</span>
           </summary>
           <div class="accordion-body" id="pre-mobility-body"></div>
         </details>
 
-        <!-- Exercises Container -->
-        <div id="exercises-list" class="stack-md"></div>
+        <!-- Exercises Stack -->
+        <div id="exercises-list" class="stack-lg"></div>
 
-        <button type="button" class="btn btn-secondary btn-full" id="add-exercise-btn">
-          + Aggiungi esercizio a questo giorno
+        <button type="button" class="btn btn-soft btn-full" id="add-exercise-btn">
+          + Aggiungi esercizio
         </button>
 
-        <!-- Integrated Run Card (only Mar & Sab) -->
+        <!-- Today's Run Card (Mar & Sab only) -->
         <div id="workout-run-slot"></div>
 
-        <!-- Elbow Check & Session Notes -->
-        <article class="card session-footer-card">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title">Gomito Destro &amp; Note Seduta</h2>
-              <p class="card-muted">Semaforo: 0–2 OK · ≥4 adatta le prese</p>
-            </div>
-            <span id="elbow-badge" class="pill pill-ok">0/10 OK</span>
+        <!-- 3-Button Elbow Traffic Light + Quick Note -->
+        <article class="card elbow-card">
+          <h2 class="section-heading">Come sta il gomito destro?</h2>
+          <div class="elbow-buttons" role="group" aria-label="Stato gomito destro">
+            <button type="button" class="elbow-btn" data-elbow="0">
+              <span class="elbow-emoji" aria-hidden="true">🟢</span>
+              <span>Tutto OK</span>
+            </button>
+            <button type="button" class="elbow-btn" data-elbow="3">
+              <span class="elbow-emoji" aria-hidden="true">🟡</span>
+              <span>Fastidio</span>
+            </button>
+            <button type="button" class="elbow-btn" data-elbow="5">
+              <span class="elbow-emoji" aria-hidden="true">🔴</span>
+              <span>Fa male</span>
+            </button>
           </div>
-          <div class="elbow-control">
-            <label for="elbow-range" class="field-label">Fastidio gomito destro oggi (0–10)</label>
-            <div class="range-row">
-              <input type="range" id="elbow-range" min="0" max="10" step="1" value="0">
-              <span id="elbow-value-readout" class="mono-readout">0</span>
-            </div>
-          </div>
-          <div class="field-group">
-            <label for="session-notes" class="field-label">Note della seduta (sensazioni, carichi, energia)</label>
-            <textarea id="session-notes" rows="2" placeholder="Es. Squat molto fluido, presa leggermente più larga sul bilanciere..."></textarea>
+          <p class="elbow-advice" id="elbow-advice" hidden></p>
+          <div class="field-group" style="margin-top:0.75rem;">
+            <label for="session-notes" class="field-label">Nota veloce (facoltativa)</label>
+            <textarea id="session-notes" rows="2" placeholder="Es. Squat leggero, bella energia oggi..."></textarea>
           </div>
         </article>
 
-        <!-- Post-Workout Stretching Collapsible -->
+        <!-- Compact Collapsible Post-Stretching -->
         <details class="card accordion-card" id="post-mobility-details">
           <summary class="accordion-summary">
-            <div class="accordion-title-wrap">
-              <span class="pill pill-post">Post-Seduta · 5'</span>
-              <span id="post-mobility-title" class="accordion-title">Defaticamento Statico</span>
-            </div>
-            <span id="post-mobility-count" class="mono-badge">0/4</span>
+            <span class="accordion-summary-left">
+              <span class="accordion-emoji" aria-hidden="true">🌿</span>
+              <span class="accordion-title" id="post-mobility-title">Allungamento Finale (5')</span>
+            </span>
+            <span id="post-mobility-count" class="count-pill">0/4</span>
           </summary>
           <div class="accordion-body" id="post-mobility-body"></div>
         </details>
       </section>
 
-      <!-- VIEW 2: RUNNING -->
+      <!-- TAB 2: CORSA 0 -> 10 KM -->
       <section id="view-running" class="view-section" hidden aria-label="Piano corsa 0-10 km">
         <div id="running-hero" class="card"></div>
+
         <details class="card accordion-card">
           <summary class="accordion-summary">
-            <div class="accordion-title-wrap">
-              <span class="pill pill-run">Guida Zone</span>
-              <span class="accordion-title">Zone di Sforzo &amp; Talk Test</span>
-            </div>
+            <span class="accordion-summary-left">
+              <span class="accordion-emoji" aria-hidden="true">💓</span>
+              <span class="accordion-title">Come capire il ritmo giusto (Z2 / Z3)</span>
+            </span>
           </summary>
           <div class="accordion-body" id="running-zones-body"></div>
         </details>
-        <div id="running-phases-list" class="stack-md"></div>
+
+        <div id="running-phases-list" class="stack-lg"></div>
       </section>
 
-      <!-- VIEW 3: PROGRESS -->
-      <section id="view-progress" class="view-section" hidden aria-label="Progressi e statistiche">
+      <!-- TAB 3: RECORD & PROGRESSI -->
+      <section id="view-progress" class="view-section" hidden aria-label="Record e progressi">
         <article class="card">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title">I 5 Fondamentali</h2>
-              <p class="card-muted">Record personale (Top Set) e 1RM stimato</p>
-            </div>
-          </div>
-          <div id="pr-grid" class="pr-grid"></div>
+          <h1 class="section-heading-lg">🏆 I tuoi Record (Tocca per il grafico)</h1>
+          <p class="muted-text">I 5 esercizi chiave per misurare la tua forza.</p>
+          <div id="pr-grid" class="trophy-grid"></div>
         </article>
 
         <article class="card">
-          <div class="card-header-row">
+          <div class="card-top-row">
             <div>
-              <h2 class="card-title">Andamento Carichi (16 Settimane)</h2>
-              <p class="card-muted">Top Set registrato o 1RM stimato</p>
+              <h2 class="section-heading" id="chart-title">Andamento: Back Squat</h2>
+              <p class="muted-text">Peso massimo per settimana (kg)</p>
             </div>
-            <div class="chart-controls">
-              <label for="chart-lift-select" class="visually-hidden">Seleziona esercizio</label>
-              <select id="chart-lift-select" class="compact-select"></select>
-            </div>
-          </div>
-          <div class="chart-toggle-row" role="group" aria-label="Metrica grafico">
-            <button type="button" class="chip-btn active" data-metric="weight">Carico (kg)</button>
-            <button type="button" class="chip-btn" data-metric="e1rm">1RM Stimato (kg)</button>
           </div>
           <div id="strength-chart-wrap" class="chart-wrap"></div>
         </article>
 
         <article class="card">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title">Volume Corsa Settimanale</h2>
-              <p class="card-muted">Chilometri percorsi e minuti in Z2/Z3</p>
-            </div>
-          </div>
+          <h2 class="section-heading">🏃 Corsa Totale</h2>
+          <p class="muted-text" id="run-progress-sub">Chilometri percorsi nelle 16 settimane</p>
+          <div id="run-summary-pills" class="run-stats-row"></div>
           <div id="run-chart-wrap" class="chart-wrap"></div>
-        </article>
-
-        <article class="card">
-          <div class="card-header-row">
-            <div>
-              <h2 class="card-title">Costanza 16 Settimane &amp; Gomito</h2>
-              <p class="card-muted">Completamento sedute (Pesi + Corse)</p>
-            </div>
-          </div>
-          <div id="consistency-grid" class="consistency-grid"></div>
-        </article>
-      </section>
-
-      <!-- VIEW 4: MOBILITY & RULES -->
-      <section id="view-mobility" class="view-section" hidden aria-label="Mobilità e regole ibride">
-        <div id="mobility-full-list" class="stack-md"></div>
-        <article class="card">
-          <h2 class="card-title">Regole Pratiche da Atleta Ibrido</h2>
-          <div id="hybrid-rules-list" class="rules-list"></div>
-        </article>
-      </section>
-
-      <!-- VIEW 5: SETTINGS & BACKUP -->
-      <section id="view-settings" class="view-section" hidden aria-label="Backup e impostazioni">
-        <article class="card">
-          <h2 class="card-title">Aspetto</h2>
-          <p class="card-muted">Scegli il tema dell’app (il tema scuro risparmia batteria in palestra).</p>
-          <div class="segmented-control" role="group" aria-label="Tema applicazione" id="theme-selector">
-            <button type="button" class="seg-btn" data-theme-choice="dark">Scuro</button>
-            <button type="button" class="seg-btn" data-theme-choice="light">Chiaro</button>
-            <button type="button" class="seg-btn" data-theme-choice="system">Sistema</button>
-          </div>
-        </article>
-
-        <article class="card">
-          <h2 class="card-title">Sincronizza Telefono ↔ Computer</h2>
-          <p class="card-muted">I dati restano salvati in locale sul dispositivo (funziona anche offline). Per spostarli tra telefono e PC usa un file JSON oppure il Codice Rapido.</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="export-json-btn">Scarica Backup (.json)</button>
-            <label class="btn btn-secondary file-btn">
-              Importa Backup (.json)
-              <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
-            </label>
-          </div>
-          <div class="divider"></div>
-          <div class="field-group">
-            <label for="sync-code-area" class="field-label">Codice Rapido (copia e incolla via WhatsApp/Note)</label>
-            <textarea id="sync-code-area" rows="3" placeholder="Premi 'Genera Codice' per esportare, oppure incolla qui un codice ricevuto e premi 'Carica Codice'"></textarea>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-secondary" id="copy-code-btn">Genera &amp; Copia Codice</button>
-            <button type="button" class="btn btn-secondary" id="import-code-btn">Carica Codice</button>
-          </div>
-        </article>
-
-        <article class="card">
-          <h2 class="card-title">Installa come App su Telefono</h2>
-          <ul class="bullet-list">
-            <li><strong>iPhone (Safari):</strong> tocca l’icona <em>Condividi</em> (quadrato con freccia in su) → <em>Aggiungi alla schermata Home</em>.</li>
-            <li><strong>Android (Chrome):</strong> tocca il menu <em>⋮</em> in alto a destra → <em>Installa app</em> o <em>Aggiungi a schermata Home</em>.</li>
-          </ul>
-        </article>
-
-        <article class="card card-danger">
-          <h2 class="card-title">Zona Reset</h2>
-          <p class="card-muted">Puoi ripristinare solo la scheda base (mantenendo i tuoi log) oppure cancellare tutti i dati.</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-secondary" id="reset-program-btn">Ripristina Scheda Originale</button>
-            <button type="button" class="btn btn-danger" id="reset-all-btn">Cancella Tutti i Dati</button>
-          </div>
         </article>
       </section>
     </main>
 
-    <!-- Floating Rest / Stretch Timer Bar -->
+    <!-- Floating Simple Timer -->
     <aside class="timer-bar" id="timer-bar" hidden aria-label="Timer recupero">
-      <div class="timer-info">
+      <div class="timer-left">
         <span class="timer-label" id="timer-label">Recupero</span>
         <span class="timer-clock" id="timer-clock">03:00</span>
       </div>
-      <div class="timer-actions">
-        <button type="button" class="timer-btn" id="timer-minus-btn" aria-label="Riduci 15 secondi">-15s</button>
-        <button type="button" class="timer-btn" id="timer-plus-btn" aria-label="Aggiungi 15 secondi">+15s</button>
-        <button type="button" class="timer-btn timer-btn-primary" id="timer-toggle-btn">Pausa</button>
-        <button type="button" class="timer-btn" id="timer-stop-btn" aria-label="Chiudi timer">✕</button>
+      <div class="timer-right">
+        <button type="button" class="timer-pill-btn" id="timer-plus-btn">+15s</button>
+        <button type="button" class="timer-pill-btn timer-pill-stop" id="timer-stop-btn">Stop</button>
       </div>
     </aside>
 
-    <!-- Bottom Mobile Navigation -->
-    <nav class="bottom-nav" aria-label="Navigazione principale">
+    <!-- 3-Button Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="Menu principale">
       <button type="button" class="bottom-nav-btn active" data-nav="workout">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><path d="M8 5v14"/><path d="M16 5v14"/><path d="M2 10.5v3"/><path d="M22 10.5v3"/></svg>
-        <span>Scheda</span>
+        <span class="nav-emoji" aria-hidden="true">🏋️</span>
+        <span>Oggi</span>
       </button>
       <button type="button" class="bottom-nav-btn" data-nav="running">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M4 17l5-1 2-5 4 2 3 5"/><path d="M9 11l3-3 4 1 3-2"/></svg>
+        <span class="nav-emoji" aria-hidden="true">🏃</span>
         <span>Corsa</span>
       </button>
       <button type="button" class="bottom-nav-btn" data-nav="progress">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/></svg>
-        <span>Progressi</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-nav="mobility">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 6-7.5 6-11a6 6 0 1 0-12 0c0 3.5 2 7 6 11z"/><circle cx="12" cy="11" r="2"/></svg>
-        <span>Mobilità</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-nav="settings">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Opzioni</span>
+        <span class="nav-emoji" aria-hidden="true">🏆</span>
+        <span>Record</span>
       </button>
     </nav>
   </div>
 
-  <!-- Toast Status Region -->
+  <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- DIALOG: Settings & Backup -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h1 id="settings-dialog-title" class="dialog-title">⚙️ Opzioni &amp; Backup</h1>
+        <button type="button" class="close-x-btn" id="settings-dialog-close" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div>
+          <span class="field-label">Tema colori</span>
+          <div class="segmented-control" role="group" aria-label="Tema" id="theme-selector">
+            <button type="button" class="seg-btn" data-theme-choice="light">☀️ Chiaro</button>
+            <button type="button" class="seg-btn" data-theme-choice="dark">🌙 Scuro</button>
+            <button type="button" class="seg-btn" data-theme-choice="system">Auto</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div>
+          <span class="field-label">Sposta dati Telefono ↔ PC</span>
+          <div class="btn-row" style="margin-top:0.5rem;">
+            <button type="button" class="btn btn-primary" id="export-json-btn">Scarica Backup</button>
+            <label class="btn btn-soft file-btn">
+              Carica Backup
+              <input type="file" id="import-json-input" accept="application/json,.json" class="visually-hidden">
+            </label>
+          </div>
+          <div class="field-group" style="margin-top:0.75rem;">
+            <label for="sync-code-area" class="field-label">Oppure usa il Codice Rapido (WhatsApp/Note)</label>
+            <textarea id="sync-code-area" rows="2" placeholder="Incolla qui un codice o genera il tuo"></textarea>
+          </div>
+          <div class="btn-row" style="margin-top:0.45rem;">
+            <button type="button" class="btn btn-soft btn-sm" id="copy-code-btn">Genera &amp; Copia</button>
+            <button type="button" class="btn btn-soft btn-sm" id="import-code-btn">Carica Codice</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="install-box">
+          <strong>📲 Mettila come App sul telefono</strong>
+          <p class="muted-text" style="margin:0.3rem 0 0;">
+            <strong>iPhone:</strong> Condividi → <em>Aggiungi alla schermata Home</em>.<br>
+            <strong>Android:</strong> Menu ⋮ → <em>Installa app</em>.
+          </p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div>
+          <span class="field-label">Regole d’oro</span>
+          <div id="hybrid-rules-list" class="rules-compact"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-sm" id="reset-program-btn">Ripristina scheda base</button>
+          <button type="button" class="btn btn-danger btn-sm" id="reset-all-btn">Cancella tutto</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- DIALOG: Edit / Add Exercise -->
   <dialog id="exercise-dialog" closedby="any" aria-labelledby="ex-dialog-title">
     <form id="exercise-form" method="dialog" class="dialog-form">
       <div class="dialog-header">
         <h1 id="ex-dialog-title" class="dialog-title">Modifica Esercizio</h1>
-        <button type="button" class="icon-btn" id="ex-dialog-close" aria-label="Chiudi">✕</button>
+        <button type="button" class="close-x-btn" id="ex-dialog-close" aria-label="Chiudi">✕</button>
       </div>
       <div class="dialog-body">
         <input type="hidden" id="ex-edit-id">
         <div class="field-group">
           <label for="ex-name-input" class="field-label">Nome esercizio</label>
-          <input type="text" id="ex-name-input" required maxlength="80" placeholder="Es. Back Squat (High Bar)">
+          <input type="text" id="ex-name-input" required maxlength="80">
         </div>
         <div class="form-row-2">
           <div class="field-group">
-            <label for="ex-sets-input" class="field-label">Serie target</label>
+            <label for="ex-sets-input" class="field-label">Quante serie</label>
             <input type="text" id="ex-sets-input" inputmode="numeric" pattern="\d+" required value="3">
           </div>
           <div class="field-group">
-            <label for="ex-reps-input" class="field-label">Ripetizioni target</label>
+            <label for="ex-reps-input" class="field-label">Ripetizioni</label>
             <input type="text" id="ex-reps-input" required maxlength="40" placeholder="Es. 8–10">
           </div>
         </div>
         <div class="form-row-2">
           <div class="field-group">
-            <label for="ex-rpe-input" class="field-label">RPE target</label>
-            <input type="text" id="ex-rpe-input" maxlength="16" placeholder="Es. 8">
-          </div>
-          <div class="field-group">
             <label for="ex-rest-input" class="field-label">Recupero (sec)</label>
             <input type="text" id="ex-rest-input" inputmode="numeric" pattern="\d+" required value="120">
           </div>
-        </div>
-        <div class="field-group">
-          <label for="ex-fundamental-select" class="field-label">Traccia come Fondamentale</label>
-          <select id="ex-fundamental-select">
-            <option value="">Nessuno (complementare)</option>
-            <option value="squat">Back Squat</option>
-            <option value="bench">Panca Piana</option>
-            <option value="deadlift">Stacco da Terra</option>
-            <option value="ohp">Military Press</option>
-            <option value="pullup">Trazioni / Rematore</option>
-          </select>
+          <div class="field-group">
+            <label for="ex-fundamental-select" class="field-label">Fondamentale</label>
+            <select id="ex-fundamental-select">
+              <option value="">No</option>
+              <option value="squat">Squat</option>
+              <option value="bench">Panca</option>
+              <option value="deadlift">Stacco</option>
+              <option value="ohp">Military</option>
+              <option value="pullup">Tirata</option>
+            </select>
+          </div>
         </div>
         <label class="checkbox-row" for="ex-topbackoff-check">
           <input type="checkbox" id="ex-topbackoff-check">
-          <span>Usa schema Top Set + Back-Off (-10% automatico)</span>
+          <span>Calcola -10% automatico sulle serie dopo la prima</span>
         </label>
         <div class="field-group">
-          <label for="ex-note-input" class="field-label">Note tecniche / Gomito</label>
-          <textarea id="ex-note-input" rows="2" placeholder="Es. Presa neutra, fermo al petto..."></textarea>
+          <label for="ex-note-input" class="field-label">Consiglio / Nota</label>
+          <textarea id="ex-note-input" rows="2"></textarea>
         </div>
       </div>
       <div class="dialog-footer">
         <button type="button" class="btn btn-danger" id="ex-delete-btn">Elimina</button>
         <div class="dialog-footer-right">
-          <button type="button" class="btn btn-secondary" id="ex-cancel-btn">Annulla</button>
+          <button type="button" class="btn btn-soft" id="ex-cancel-btn">Annulla</button>
           <button type="submit" class="btn btn-primary" autofocus>Salva</button>
         </div>
       </div>
@@ -358,64 +318,54 @@
   <dialog id="run-dialog" closedby="any" aria-labelledby="run-dialog-title">
     <form id="run-form" method="dialog" class="dialog-form">
       <div class="dialog-header">
-        <h1 id="run-dialog-title" class="dialog-title">Registra Corsa</h1>
-        <button type="button" class="icon-btn" id="run-dialog-close" aria-label="Chiudi">✕</button>
+        <h1 id="run-dialog-title" class="dialog-title">Corsa</h1>
+        <button type="button" class="close-x-btn" id="run-dialog-close" aria-label="Chiudi">✕</button>
       </div>
       <div class="dialog-body">
         <input type="hidden" id="run-edit-week">
         <input type="hidden" id="run-edit-key">
         <div class="field-group">
-          <label for="run-plan-input" class="field-label">Allenamento previsto (modificabile)</label>
+          <label for="run-plan-input" class="field-label">Allenamento</label>
           <input type="text" id="run-plan-input" required maxlength="120">
         </div>
         <label class="checkbox-row" for="run-done-check">
           <input type="checkbox" id="run-done-check">
-          <span>Corsa completata</span>
+          <span>Corsa completata ✓</span>
         </label>
         <div class="form-row-2">
           <div class="field-group">
-            <label for="run-min-input" class="field-label">Durata (minuti)</label>
-            <input type="text" id="run-min-input" inputmode="decimal" placeholder="Es. 28">
+            <label for="run-min-input" class="field-label">Minuti</label>
+            <input type="text" id="run-min-input" inputmode="decimal" placeholder="25">
           </div>
           <div class="field-group">
-            <label for="run-km-input" class="field-label">Distanza (km)</label>
-            <input type="text" id="run-km-input" inputmode="decimal" placeholder="Es. 4.2">
+            <label for="run-km-input" class="field-label">Km</label>
+            <input type="text" id="run-km-input" inputmode="decimal" placeholder="4.0">
           </div>
         </div>
-        <div class="form-row-2">
-          <div class="field-group">
-            <label for="run-hr-input" class="field-label">FC media (bpm)</label>
-            <input type="text" id="run-hr-input" inputmode="numeric" placeholder="Es. 142">
-          </div>
-          <div class="field-group">
-            <label for="run-rpe-input" class="field-label">RPE (1–10)</label>
-            <input type="text" id="run-rpe-input" inputmode="decimal" placeholder="Es. 4">
-          </div>
-        </div>
-        <div class="pace-preview" id="run-pace-preview">Passo stimato: —</div>
+        <div class="pace-pill" id="run-pace-preview">Passo: —</div>
         <div class="field-group">
-          <label for="run-notes-input" class="field-label">Note corsa / Sensazioni</label>
-          <textarea id="run-notes-input" rows="2" placeholder="Es. Respiro facilissimo, caviglie OK..."></textarea>
+          <label for="run-notes-input" class="field-label">Come ti sei sentito?</label>
+          <textarea id="run-notes-input" rows="2" placeholder="Es. Fiato facile, gambe leggere..."></textarea>
         </div>
       </div>
       <div class="dialog-footer">
-        <button type="button" class="btn btn-secondary" id="run-cancel-btn">Annulla</button>
+        <button type="button" class="btn btn-soft" id="run-cancel-btn">Annulla</button>
         <button type="submit" class="btn btn-primary" autofocus>Salva Corsa</button>
       </div>
     </form>
   </dialog>
 
-  <!-- DIALOG: Confirm Action -->
+  <!-- DIALOG: Confirm -->
   <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-dialog-title">
     <form method="dialog" class="dialog-form">
       <div class="dialog-header">
-        <h1 id="confirm-dialog-title" class="dialog-title">Conferma</h1>
+        <h1 id="confirm-dialog-title" class="dialog-title">Sei sicuro?</h1>
       </div>
       <div class="dialog-body">
-        <p id="confirm-dialog-message" class="confirm-text"></p>
+        <p id="confirm-dialog-message" style="margin:0;font-size:1rem;"></p>
       </div>
       <div class="dialog-footer">
-        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Annulla</button>
+        <button type="submit" value="cancel" class="btn btn-soft" autofocus>Annulla</button>
         <button type="submit" value="confirm" class="btn btn-danger" id="confirm-ok-btn">Conferma</button>
       </div>
     </form>

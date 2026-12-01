@@ -1,13 +1,13 @@
 {
   "name": "Hybrid Tracker — Forza & 10 km",
   "short_name": "Hybrid",
-  "description": "Tracker settimanale ibrido su misura: forza sui fondamentali 70/30 e progressione corsa da 0 a 10 km.",
+  "description": "Tracker settimanale super semplice: forza sui fondamentali e corsa da 0 a 10 km.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0e14",
-  "theme_color": "#0b0e14",
+  "background_color": "#f4f6fb",
+  "theme_color": "#f4f6fb",
   "lang": "it",
   "icons": [
     {
